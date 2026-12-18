@@ -1,1 +1,175 @@
-kylejackson.com
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#030705">
+    <meta name="description" content="The personal website of Kyle Jackson.">
+    <title>kylejackson.com</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      body {
+        box-sizing: border-box;
+        min-height: 100vh;
+        min-height: 100svh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+        overflow: hidden;
+        isolation: isolate;
+        background: #030705;
+      }
+
+      .code-rain,
+      body::after {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .code-rain {
+        z-index: -2;
+        opacity: 0.52;
+      }
+
+      body::after {
+        z-index: -1;
+        background:
+          repeating-linear-gradient(transparent 0 3px, rgb(0 0 0 / 18%) 3px 4px),
+          radial-gradient(ellipse at center, transparent 10%, rgb(0 0 0 / 70%) 100%);
+        content: "";
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        max-width: 100%;
+      }
+
+      .eyebrow {
+        margin: 0 0 20px;
+        color: #55b86b;
+        font-size: 11px;
+        letter-spacing: 0.28em;
+      }
+
+      h1 {
+        margin: 0;
+        color: #c9ffd3;
+        font-size: clamp(20px, 6vw, 56px);
+        font-weight: 500;
+        letter-spacing: -0.06em;
+        line-height: 1.2;
+        text-shadow: 0 0 18px rgb(67 255 108 / 50%);
+      }
+
+      .prompt {
+        color: #55b86b;
+      }
+
+      .cursor {
+        display: inline-block;
+        width: 0.55em;
+        height: 1em;
+        margin-left: 0.15em;
+        vertical-align: -0.12em;
+        background: #64ff82;
+        box-shadow: 0 0 14px rgb(67 255 108 / 65%);
+        animation: blink 1.1s steps(2, start) infinite;
+      }
+
+      @keyframes blink {
+        to {
+          visibility: hidden;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cursor {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas class="code-rain" aria-hidden="true"></canvas>
+    <main>
+      <p class="eyebrow">SYSTEM READY</p>
+      <h1><span class="prompt" aria-hidden="true">./</span>kylejackson.com<span class="cursor" aria-hidden="true"></span></h1>
+    </main>
+    <script>
+      const canvas = document.querySelector(".code-rain");
+      const context = canvas.getContext("2d");
+      const glyphs = "01{}[]<>+-*/=ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const fontSize = 18;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let width;
+      let height;
+      let drops;
+
+      if (!context) {
+        throw new Error("Canvas 2D context is unavailable.");
+      }
+
+      function resizeCanvas() {
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * pixelRatio;
+        canvas.height = height * pixelRatio;
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        context.fillStyle = "#030705";
+        context.fillRect(0, 0, width, height);
+        drops = Array.from(
+          { length: Math.ceil(width / fontSize) },
+          () => Math.random() * (height / fontSize)
+        );
+      }
+
+      function drawCode() {
+        context.fillStyle = "rgb(3 7 5 / 12%)";
+        context.fillRect(0, 0, width, height);
+        context.font = `${fontSize}px monospace`;
+
+        drops.forEach((drop, column) => {
+          const x = column * fontSize;
+          const y = drop * fontSize;
+          const glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
+          context.fillStyle = Math.random() > 0.985 ? "#d9ffe0" : "#36e866";
+          context.fillText(glyph, x, y);
+          drops[column] = y > height && Math.random() > 0.975 ? 0 : drop + 0.65;
+        });
+      }
+
+      resizeCanvas();
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        if (reducedMotion) drawCode();
+      });
+
+      if (reducedMotion) {
+        drawCode();
+      } else {
+        let lastFrame = 0;
+        function animate(timestamp) {
+          if (document.visibilityState === "visible" && timestamp - lastFrame >= 70) {
+            drawCode();
+            lastFrame = timestamp;
+          }
+          window.requestAnimationFrame(animate);
+        }
+        window.requestAnimationFrame(animate);
+      }
+    </script>
+  </body>
+</html>
